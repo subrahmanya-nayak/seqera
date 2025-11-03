@@ -1,0 +1,1 @@
+7	/fsx/home/l085592/cindy_backup/fastq/7_R1_001.fastq.gz	/fsx/home/l085592/cindy_backup/fastq/7_R2_001.fastq.gz

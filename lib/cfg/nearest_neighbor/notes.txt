@@ -1,0 +1,71 @@
+#Xiwen's nnlite.java is just doing the following:
+    Gather parameters and put them in a file called Params.txt
+      full path to nnlite directory (must end in '/')
+      full path to directory of all input quant files
+      full path to directory of ethnic quant files (or Skip)
+      full path to positions file.
+      Distance metric
+          1. HE: Hellinger.s Distance (Default)
+          2. Manh: Manhattan distance 
+          3. KL: Symmetric Kullback Leibler Divergence 
+          4. Chi2: Chi-Square Divergence 
+          Note that you can as well use multiple methods, separated by "_". For
+          example, "HE_Manh" will compute for both HE and Manh methods 
+
+    Execute:
+        /lrlhps/apps/R/R-2.14.1/bin/R CMD BATCH --no-save nnlite/Code.R
+        rm Code.Rout
+
+#Xiwen's Code.R does the following:
+   -Read in the Params.txt file.
+   -Create a file called list_quan.txt in cwd which contains all the input quant file paths.
+   -Optionally create a similar file called list_ethn.txt for the ethnicity quant files.
+   -Create directories called ./TEMP, ./TEMP/QUANT1,./TEMP/QUANT2, and ./TEMP/List
+   -Create a file called ./TEMP/List/List1.txt that contains an entry for for
+   every quant file as though they were in TEMP/Quant1
+   -Create a file called PRE.cmd that contains
+       /lrlhps/apps/R/R-2.14.1/bin/R --no-save --args /lrlhps/users/rx90842/projects/NGS_automation/nearest_neighbor/nnlite/ One list_quan.txt /lrlhps/users/rx90842/projects/NGS_automation/data/Top1000_hapmap.txt ### < /lrlhps/users/rx90842/projects/NGS_automation/nearest_neighbor/nnlite/MK_SAMPLE_NonTabix.R
+     Where '###' is an integer that ranges between 1 and the total number of
+     input quant files.
+   --Execute the PRE.cmd file with qarray on brainiac requesting at least 2G of RAM
+     This makes a copy of just the requested positions for each quant file in TEMP/Quant1
+   --Execute the following R script:
+     /lrlhps/apps/R/R-2.14.1/bin/R --no-save --args /lrlhps/users/rx90842/projects/NGS_automation/nearest_neighbor/nnlite/ One Setting < /lrlhps/users/rx90842/projects/NGS_automation/nearest_neighbor/nnlite/Interface_NN.R
+    This R script creates the file NN2_cluster.cmd which calls nnlite/NN2/PairedSample/Analysis.R
+      with a bunch of arguments which include an integer ranging between 1 and
+      ### (number of quant files).
+     This script generates pairwise distances by all methods, between one
+     quant and all the other quants and stores them in TEMP/Table/NN/*_All_0_NN.csv
+   --Run /lrlhps/apps/R/R-2.14.1/bin/R --no-save --args /lrlhps/users/rx90842/projects/NGS_automation/nearest_neighbor/nnlite/ One Merge METH No, < /lrlhps/users/rx90842/projects/NGS_automation/nearest_neighbor/nnlite/Interface_NN.R
+     Where METH is the input methot (HE by default)
+     This script produces a merged pairwise distance file REPORT/NN2_Distance_All_0_NN.csv which contains
+     all of the distance metrics and a summary file (REPORT/NN2_Summary_All_0_NN_HE.csv) which contains 
+     the closest ten samples for every sample under the selected metric.
+   --Finally, it sources /lrlhps/users/rx90842/projects/NGS_automation/nearest_neighbor/nnlite/Finalize.R
+     Which reads in the pairwise distances file and generates 2D and 3D MDS plots
+
+
+
+
+--------------------------------
+#Xiwen's MK_SAMPLE_NonTabix.R does the following:  (Mode One)
+   -Makes a copy of the Nth quant file which only contains the requested
+   positions in ./TEMP/QUANT1.
+   -Makes a copy of the positions file (as csv) in ./TEMP/List/Position.csv.
+       Note that this file is written independently by every process which could
+       definitely be a problem.
+   --For Mode 'Two' it also copies over an ethnicity quant file (or all of
+   them? Not sure exactly).
+
+#Xiwen's NN2/PairedSample/Analysis.R does the actual pairwise distance calculations.
+  Note that it seems to ignore most of its arguments. The invariant '3' is
+  ignored. and everything after the two input lists is ignored.
+
+  These are, however, used by the sourced Analysis_One.R script.
+#I wrote NN2/PairedSample/Analysis/minimal_analysis_wrapper.R
+#this is an easier (for me) to call, more flexible combination of the
+#functionality in Analysis.R and Analysis_One.R
+#I've incorporated the functionality of  MK_SAMPLE_NonTabix.R into perl code
+#in run_nearest_neighbor.pl (which also calls minimal_analysis_wrapper.R to
+#compute all pairwise distances.
+

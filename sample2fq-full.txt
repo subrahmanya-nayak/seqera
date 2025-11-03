@@ -1,0 +1,1 @@
+SRR10677060	s3://loh-prd-hub/testdata/nf-lly-human-gsnap-rnaseq/SRR10677060_R1.fastq.gz	s3://loh-prd-hub/testdata/nf-lly-human-gsnap-rnaseq/SRR10677060_R2.fastq.gz

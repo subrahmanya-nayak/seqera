@@ -1,0 +1,13 @@
+sample.ethnicity	qcModelPopulationCode
+ASN	ASN
+EAS	ASN
+CHB	ASN
+JPT	ASN
+SAN	ASN
+SAS	ASN
+AFR	ASW
+ASW	ASW
+MEA	ASW
+EUR	EUR
+CEU	EUR
+AMR	AMR

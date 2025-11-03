@@ -1,0 +1,173 @@
+Input bytes are expected (read as "required") to be UTF-8/ASCII characters 10-126
+On the diagram, the state transition character sets are defined as follows:
+    @: 64
+   lf: 10
+   cr: 13
+   ts: 9 (tab) or 32 (space)
+  Rid: in the range [33, 126] (exclamation_mark thru tilda)
+Rdesc: in the union of ts and Rid
+    N: in the set {65, 67, 71, 84} (corresponding to character set {'A', 'C', 'G', 'T'})
+    Q: in the range [33, 126] (exclamation_mark thru tilda)
+
+
+    //Gotta love a good state machine...
+    private static final int STATE_PRESTART                      =  0; //consume @ to start
+    //----------------------------------------------------------------
+    private static final int STATE_PRE_READID                    =  1; //post @
+    private static final int STATE_IN_READID                     =  2;
+    private static final int STATE_IN_READID_CR                  =  3;
+    private static final int STATE_PRE_READ_DESCRIPTION          =  4; //found id/description delim
+    private static final int STATE_PRE_READ_DESCRIPTION_CR       =  5;
+    private static final int STATE_IN_READ_DESCRIPTION           =  6;
+    private static final int STATE_IN_READ_DESCRIPTION_CR        =  7;
+    private static final int STATE_IN_READID_LF                  =  8;
+    //----------------------------------------------------------------
+    private static final int STATE_IN_NOREAD_CR                  =  9;
+    private static final int STATE_IN_NOREAD_LF                  = 10;
+    //----------------------------------------------------------------
+    private static final int STATE_IN_READ                       = 11;
+    private static final int STATE_IN_READ_CR                    = 12;
+    private static final int STATE_IN_READ_LF                    = 13;
+    private static final int STATE_IN_MULTILINE_READ             = 14;
+    private static final int STATE_IN_MULTILINE_READ_CR          = 15;
+    private static final int STATE_IN_MULTILINE_READ_LF          = 16;
+    //----------------------------------------------------------------
+    private static final int STATE_IN_SEPARATOR                  = 17; //post +
+    private static final int STATE_IN_SEPARATOR_CR               = 18;
+    private static final int STATE_IN_SEP_READID                 = 19;
+    private static final int STATE_IN_SEP_READID_CR              = 20;
+    private static final int STATE_PRE_SEP_READ_DESCRIPTION      = 21; //found id/desc delim
+    private static final int STATE_PRE_SEP_READ_DESCRIPTION_CR   = 22;
+    private static final int STATE_IN_SEP_READ_DESCRIPTION       = 23;
+    private static final int STATE_IN_SEP_READ_DESCRIPTION_CR    = 24;
+    private static final int STATE_IN_SEPARATOR_LF               = 25;
+    //----------------------------------------------------------------
+    private static final int STATE_IN_NOQUALITY_CR               = 26;
+    private static final int STATE_IN_NOQUALITY_LF               = 27;
+    private static final int STATE_IN_QUALITY                    = 28;
+    private static final int STATE_IN_QUALITY_CR                 = 29;
+    private static final int STATE_IN_QUALITY_LF                 = 30;
+    private static final int STATE_IN_MULTILINE_QUALITY          = 31;
+    private static final int STATE_IN_MULTILINE_QUALITY_CR       = 32;
+    private static final int STATE_IN_MULTILINE_QUALITY_LF       = 33;
+    //----------------------------------------------------------------
+    private static final int STATE_PARSE_ERROR                   = 99;
+    private static final int STATE_DONE                          = 34;
+
+
+STATE_PRESTART
+    @ --> STATE_PRE_READID
+STATE_PRE_READID
+    [!,~] --> STATE_IN_READID
+STATE_IN_READID
+    [!,~] --> STATE_IN_READID
+    ts --> STATE_PRE_READ_DESCRIPTION
+    CR --> STATE_IN_READID_CR
+    LF --> STATE_IN_READID_LF
+STATE_IN_READID_CR
+    LF --> STATE_IN_READID_LF
+STATE_PRE_READ_DESCRIPTION
+    HT,[ ,~] --> STATE_IN_READ_DESCRIPTION
+    CR --> STATE_PRE_READ_DESCRIPTION_CR
+    LF --> STATE_IN_READID_LF
+STATE_PRE_READ_DESCRIPTION_CR
+    LF --> STATE_IN_READID_LF
+STATE_IN_READ_DESCRIPTION
+    HT,[ ,~] --> STATE_IN_READ_DESCRIPTION
+    CR --> STATE_IN_READ_DESCRIPTION_CR
+    LF --> STATE_IN_READID_LF
+STATE_IN_READ_DESCRIPTION_CR
+    LF --> STATE_IN_READID_LF
+STATE_IN_READID_LF
+    CR --> STATE_IN_NOREAD_CR
+    LF --> STATE_IN_NOREAD_LF
+    N --> STATE_IN_READ
+------------------------------------
+STATE_IN_NOREAD_CR
+    LF --> STATE_IN_NOREAD_LF
+STATE_IN_NOREAD_LF
+    + --> STATE_IN_SEPARATOR
+------------------------------------
+STATE_IN_READ
+    N --> STATE_IN_READ
+    CR --> STATE_IN_READ_CR
+    LF --> STATE_IN_READ_LF
+STATE_IN_READ_CR
+    LF --> STATE_IN_READ_LF
+STATE_IN_READ_LF
+    N --> STATE_IN_MULTILINE_READ
+    + --> STATE_IN_SEPARATOR
+STATE_IN_MULTILINE_READ
+    N --> STATE_IN_MULTILINE_READ
+    CR --> STATE_IN_MULTILINE_READ_CR
+    LF --> STATE_IN_MULTILINE_READ_LF
+STATE_IN_MULTILINE_READ_CR
+    LF --> STATE_IN_MULTILINE_READ_LF
+STATE_IN_MULTILINE_READ_LF
+    N --> STATE_IN_MULTILINE_READ
+    + --> STATE_IN_SEPARATOR
+------------------------------------
+STATE_IN_SEPARATOR
+    eof --> STATE_DONE / STATE_PARSE_ERROR
+    [!,~] --> STATE_IN_SEP_READID
+    CR --> STATE_IN_SEPARATOR_CR
+    LF --> STATE_IN_SEPARATOR_LF
+STATE_IN_SEPARATOR_CR
+    LF --> STATE_IN_SEPARATOR_LF
+STATE_IN_SEP_READID
+    eof --> STATE_DONE / STATE_PARSE_ERROR
+    [!,~] --> STATE_IN_SEP_READID
+    ts --> STATE_PRE_SEP_READ_DESCRIPTION
+    CR --> STATE_IN_SEP_READID_CR
+    LF --> STATE_IN_SEPARATOR_LF
+STATE_IN_SEP_READID_CR
+    LF --> STATE_IN_SEPARATOR_LF
+STATE_PRE_SEP_READ_DESCRIPTION
+    eof --> STATE_DONE / STATE_PARSE_ERROR
+    HT,[ ,~] --> STATE_IN_SEP_READ_DESCRIPTION
+    CR --> STATE_PRE_SEP_READ_DESCRIPTION_CR
+    LF --> STATE_IN_SEPARATOR_LF
+STATE_PRE_SEP_READ_DESCRIPTION_CR
+    LF --> STATE_IN_SEPARATOR_LF
+STATE_IN_SEP_READ_DESCRIPTION
+    eof --> STATE_DONE / STATE_PARSE_ERROR
+    HT,[ ,~] --> STATE_IN_SEP_READ_DESCRIPTION
+    CR --> STATE_IN_SEP_READ_DESCRIPTION_CR
+    LF --> STATE_IN_SEPARATOR_LF
+STATE_IN_SEP_READ_DESCRIPTION_CR
+    LF --> STATE_IN_SEPARATOR_LF
+STATE_IN_SEPARATOR_LF
+    eof --> STATE_DONE / STATE_PARSE_ERROR
+    Q --> STATE_IN_QUALITY
+    CR --> STATE_IN_NOQUALITY_CR
+    LF --> STATE_IN_NOQUALITY_LF
+------------------------------------
+STATE_IN_NOQUALITY_CR
+    LF --> STATE_IN_NOQUALITY_LF
+STATE_IN_NOQUALITY_LF
+    eof --> STATE_DONE / STATE_PARSE_ERROR
+    @ --> STATE_PRE_READID
+------------------------------------
+STATE_IN_QUALITY
+    eof --> STATE_DONE / STATE_PARSE_ERROR
+    Q --> STATE_IN_QUALITY
+    CR --> STATE_IN_QUALITY_CR
+    LF --> STATE_IN_QUALITY_LF
+STATE_IN_QUALITY_CR
+    LF --> STATE_IN_QUALITY_LF
+STATE_IN_QUALITY_LF
+    eof --> STATE_DONE / STATE_PARSE_ERROR
+    Q --> STATE_IN_MULTILINE_QUALITY
+    @ --> STATE_PRE_READID
+STATE_IN_MULTILINE_QUALITY
+    eof --> STATE_DONE / STATE_PARSE_ERROR
+    Q --> STATE_IN_MULTILINE_QUALITY
+    CR --> STATE_IN_MULTILINE_QUALITY_CR
+    LF --> STATE_IN_MULTILINE_QUALITY_LF
+STATE_IN_MULTILINE_QUALITY_CR
+    LF --> STATE_IN_MULTILINE_QUALITY_LF
+STATE_IN_MULTILINE_QUALITY_LF
+    eof --> STATE_DONE / STATE_PARSE_ERROR
+    Q --> STATE_IN_MULTILINE_QUALITY
+    @ --> STATE_PRE_READID
+

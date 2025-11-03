@@ -1,0 +1,5 @@
+#Regex_Name	Read_Title_Line_Regex_with_Named_Capture_Groups	Comments
+Old Illumina	^@(?<FLOWCELL>[^: \t]+):(?<LANE>\d+):\d+:\d+\s*	Read title line regex to extract batch information from the read id
+Old Illumina, after SRA	^@\wRR\S+\s+(?<FLOWCELL>[^: \t]+):(?<LANE>\d+):\d+:\d+\s*	Read title line regex to extract batch information from the read description
+Current Illumina	^@[^: \t]+:\d+:(?<FLOWCELL>[^: \t]+):(?<LANE>\d+):\d+:\d+:\d+\s*	Read title line regex to extract batch information from the read id
+Current Illumina, after SRA	^@\wRR\S+\s+[^: \t]+:\d+:(?<FLOWCELL>[^: \t]+):(?<LANE>\d+):\d+:\d+:\d+\s*	Read title line regex to extract batch information from the read descripton

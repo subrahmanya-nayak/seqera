@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/EliLillyCo/nf-lly-human-gsnap-rnaseq/blob/seqera/nextflow_schema.json",
+  "title": "GSNAP RNA-seq Pipeline Parameters",
+  "description": "Defines parameters used in the GSNAP RNA-seq pipeline.",
+  "type": "object",
+  "$defs": {
+    "output_settings": {
+      "title": "Output Settings",
+      "type": "object",
+      "description": "Configure where output results should be written.",
+      "required": ["output_dir"],
+      "properties": {
+        "output_dir": {
+          "type": "string",
+          "format": "directory-path",
+          "description": "Output directory for final pipeline results.",
+          "help_text": "Specify a S3 path where pipeline outputs should be stored. You may paste the path or select the directory from your storage. Example: s3://loh-prd-gss/output/nf-lly-human-gsnap-rnaseq/",
+          "fa_icon": "fas fa-folder"
+        }
+      }
+    },
+    "custom_sample_settings": {
+      "title": "Custom Sample Settings",
+      "type": "object",
+      "description": "Input files required for custom runs — including sample sheet and metadata describing the samples.",
+      "required": ["sample_sheet", "meta_data"],
+      "properties": {
+        "sample_sheet": {
+          "type": "string",
+          "format": "file-path",
+          "default": "",
+          "description": "Sample sheet containing sample information.",
+          "help_text": "Provide a path or URI to a tab-separated sample sheet TXT file. You may paste the path or select the file from your storage. Example: s3://loh-prd-gss/users/l085478/sample2fq-full.txt",
+          "fa_icon": "fas fa-file-lines",
+          "propertyOrder": 1
+        },
+        "meta_data": {
+          "type": "string",
+          "format": "file-path",
+          "default": "",
+          "description": "Metadata file used for custom sample annotation.",
+          "help_text": "Provide a path or URI to a tab-separated metadata TXT file. You may paste the path or select the file from your storage. Example: s3://loh-prd-gss/users/l085478/meta_data_input.txt",
+          "fa_icon": "fas fa-file-lines",
+          "propertyOrder": 2
+        }
+      }
+    },
+    "skip_toggles": {
+      "title": "Skip Toggles",
+      "type": "object",
+      "description": "Flags to skip optional steps in the pipeline, such as Kallisto or nearest neighbor analysis.",
+      "properties": {
+        "skip_kallisto": {
+          "type": "boolean",
+          "default": false,
+          "description": "Skip Kallisto quantification.",
+          "help_text": "Set to true to skip the Kallisto quantification step.",
+          "fa_icon": "fas fa-forward",
+          "propertyOrder": 1
+        },
+        "skip_nearest_neighbor": {
+          "type": "boolean",
+          "default": false,
+          "description": "Skip nearest neighbor analysis.",
+          "help_text": "Set to true to skip the nearest neighbor computation.",
+          "fa_icon": "fas fa-forward",
+          "propertyOrder": 2
+        },
+        "skip_ancestry_steps": {
+          "type": "boolean",
+          "default": false,
+          "description": "Skip ancestry steps.",
+          "help_text": "Set to true to skip the ancestry steps.",
+          "fa_icon": "fas fa-forward",
+          "propertyOrder": 3
+        }
+      }
+    }
+  },
+  "allOf": [
+    { "$ref": "#/$defs/output_settings" },
+    { "$ref": "#/$defs/custom_sample_settings" },
+    { "$ref": "#/$defs/skip_toggles" }
+  ]
+}
