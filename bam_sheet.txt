@@ -1,0 +1,2 @@
+SRR10677111	s3://loh-prd-hub/testdata/nf-lly-human-gsnap-rnaseq/SRR10677111_NOBATCH_merged.bam
+SRR10677060	s3://loh-prd-hub/testdata/nf-lly-human-gsnap-rnaseq/SRR10677060_NOBATCH_merged.bam

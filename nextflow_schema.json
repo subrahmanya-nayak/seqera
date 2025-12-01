@@ -24,14 +24,14 @@
       "title": "Custom Sample Settings",
       "type": "object",
       "description": "Input files required for custom runs — including sample sheet and metadata describing the samples.",
-      "required": ["sample_sheet", "meta_data"],
+      "required": ["meta_data"],
       "properties": {
         "sample_sheet": {
           "type": "string",
           "format": "file-path",
           "default": "",
-          "description": "Sample sheet containing sample information.",
-          "help_text": "Provide a path or URI to a tab-separated sample sheet TXT file. You may paste the path or select the file from your storage. Example: s3://loh-prd-gss/users/l085478/sample2fq-full.txt",
+          "description": "Sample sheet containing sample information (required for FASTQ input mode).",
+          "help_text": "Provide a path or URI to a tab-separated sample sheet TXT file. Required when start_from_bam is false. You may paste the path or select the file from your storage. Example: s3://loh-prd-gss/users/l085478/sample2fq-full.txt",
           "fa_icon": "fas fa-file-lines",
           "propertyOrder": 1
         },
@@ -46,6 +46,30 @@
         }
       }
     },
+    "bam_input_settings": {
+      "title": "BAM Input Settings",
+      "type": "object",
+      "description": "Settings for starting pipeline from BAM files instead of FASTQ files.",
+      "properties": {
+        "start_from_bam": {
+          "type": "boolean",
+          "default": false,
+          "description": "Start pipeline from BAM files.",
+          "help_text": "Set to true to skip FASTQ processing and start from aligned BAM files.",
+          "fa_icon": "fas fa-file",
+          "propertyOrder": 1
+        },
+        "bam_sheet": {
+          "type": "string",
+          "format": "file-path",
+          "default": "",
+          "description": "BAM sheet containing sample to BAM file mapping (required when start_from_bam is true).",
+          "help_text": "Tab-separated file with columns: sample_id, bam_path (with index). Required when start_from_bam is true. Example: s3://path/to/bam_sheet.txt",
+          "fa_icon": "fas fa-file-lines",
+          "propertyOrder": 2
+        }
+      }
+    },
     "skip_toggles": {
       "title": "Skip Toggles",
       "type": "object",
@@ -55,7 +79,7 @@
           "type": "boolean",
           "default": false,
           "description": "Skip Kallisto quantification.",
-          "help_text": "Set to true to skip the Kallisto quantification step.",
+          "help_text": "Set to true to skip the Kallisto quantification step. Automatically skipped when start_from_bam is true.",
           "fa_icon": "fas fa-forward",
           "propertyOrder": 1
         },
@@ -81,6 +105,7 @@
   "allOf": [
     { "$ref": "#/$defs/output_settings" },
     { "$ref": "#/$defs/custom_sample_settings" },
+    { "$ref": "#/$defs/bam_input_settings" },
     { "$ref": "#/$defs/skip_toggles" }
   ]
 }

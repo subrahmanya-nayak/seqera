@@ -388,7 +388,8 @@ workflow POSTPROCESSING {
 
 
         // Counts Generation
-        if (workflow.profile.contains('test')) {
+        if (workflow.profile.contains('test') || 
+        workflow.profile.contains('test_bam')) {
             counts_gff = Channel.fromPath("${params.postprocessing.counts_gen.gff}", checkIfExists: true).collect()
             COUNTS_GENERATION_TEST(bam, counts_gff, counts_gen_cfg_env)
 
